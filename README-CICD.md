@@ -162,3 +162,4 @@ Jika ada masalah:
 ```markdown
 [![Pipeline Status](https://gitlab.com/username/aplikasi-keuangan/badges/main/pipeline.svg)](https://gitlab.com/username/aplikasi-keuangan/-/commits/main)
 ```
+test
