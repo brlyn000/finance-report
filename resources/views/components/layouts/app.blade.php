@@ -582,6 +582,9 @@
                 <a href="{{ route('kategori.index') }}" class="nav-item {{ request()->routeIs('kategori.index') ? 'active' : '' }}">
                     <i class="fas fa-tags"></i> Categories
                 </a>
+                <a href="{{ route('accounts.index') }}" class="nav-item {{ request()->routeIs('accounts.*') ? 'active' : '' }}">
+                    <i class="fas fa-list-alt"></i> Chart of Accounts
+                </a>
                 <a href="{{ route('profile.edit') }}" class="nav-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
                     <i class="fas fa-cog"></i> Settings
                 </a>
