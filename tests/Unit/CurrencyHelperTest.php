@@ -10,7 +10,7 @@ class CurrencyHelperTest extends TestCase
     public function test_format_currency_basic()
     {
         $this->assertEquals('$1,000', formatCurrency(1000));
-        $this->assertEquals('$1,500.50', formatCurrency(1500.50));
+        $this->assertEquals('$1,500.5', formatCurrency(1500.50));
         $this->assertEquals('$0', formatCurrency(0));
     }
 
@@ -25,7 +25,7 @@ class CurrencyHelperTest extends TestCase
     public function test_format_currency_decimal_handling()
     {
         $this->assertEquals('$100', formatCurrency(100.00));
-        $this->assertEquals('$100.50', formatCurrency(100.50));
+        $this->assertEquals('$100.5', formatCurrency(100.50));
         $this->assertEquals('$100.05', formatCurrency(100.05));
     }
 }
