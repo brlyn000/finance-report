@@ -19,7 +19,6 @@ install:
 
 # Setup test environment
 setup-test:
-	php artisan key:generate
 	php artisan migrate:fresh --seed
 	php artisan config:clear
 	php artisan route:clear
