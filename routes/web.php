@@ -78,6 +78,9 @@ Route::get('/dashboard', function () {
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\JournalController;
+use App\Http\Controllers\FinancialStatementController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -88,9 +91,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengeluaran', [TransactionController::class, 'expense'])->name('pengeluaran');
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export-pdf');
+    
+    // Accounting Flow Routes
+    Route::get('/journal', [JournalController::class, 'index'])->name('journal.index');
+    Route::get('/general-ledger', [JournalController::class, 'generalLedger'])->name('journal.general-ledger');
+    Route::get('/trial-balance', [JournalController::class, 'trialBalance'])->name('journal.trial-balance');
+    
+    Route::get('/financial-statements', [FinancialStatementController::class, 'index'])->name('financial-statements.index');
+    Route::get('/balance-sheet', [FinancialStatementController::class, 'balanceSheet'])->name('financial-statements.balance-sheet');
+    Route::get('/income-statement', [FinancialStatementController::class, 'incomeStatement'])->name('financial-statements.income-statement');
     Route::get('/kategori', [CategoryController::class, 'index'])->name('kategori.index');
+    Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
     
     Route::post('/kategori', [CategoryController::class, 'store'])->name('kategori.store');
+    Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+    Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update');
+    Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
     Route::put('/kategori/{category}', [CategoryController::class, 'update'])->name('kategori.update');
     Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])->name('kategori.destroy');
     

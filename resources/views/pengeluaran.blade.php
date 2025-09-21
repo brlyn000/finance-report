@@ -66,6 +66,7 @@
                         <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--blue-dark);">Date</th>
                         <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--blue-dark);">Description</th>
                         <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--blue-dark);">Category</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--blue-dark);">Account</th>
                         <th style="padding: 1rem; text-align: right; font-weight: 600; color: var(--blue-dark);">Amount</th>
                         <th style="padding: 1rem; text-align: center; font-weight: 600; color: var(--blue-dark);">Actions</th>
                     </tr>
@@ -80,15 +81,18 @@
                                 <i class="{{ $transaction->category->icon }}"></i> {{ $transaction->category->name }}
                             </span>
                         </td>
+                        <td style="padding: 1rem; font-size: 0.85rem; color: #6c757d;">
+                            {{ $transaction->account ? $transaction->account->code . ' - ' . $transaction->account->name : 'No Account' }}
+                        </td>
                         <td style="padding: 1rem; text-align: right; font-weight: 600; color: #dc3545;">${{ rtrim(rtrim(number_format($transaction->amount, 2, '.', ','), '0'), '.') ?: '0' }}</td>
                         <td style="padding: 1rem; text-align: center;">
-                            <button onclick="editTransaction({{ $transaction->id }}, '{{ $transaction->description }}', {{ $transaction->amount }}, '{{ $transaction->transaction_date->format('Y-m') }}', {{ $transaction->category_id }})" style="background: var(--orange); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; margin-right: 0.25rem; cursor: pointer;">Edit</button>
+                            <button onclick="editTransaction({{ $transaction->id }}, '{{ $transaction->description }}', {{ $transaction->amount }}, '{{ $transaction->transaction_date->format('Y-m') }}', {{ $transaction->category_id }}, {{ $transaction->account_id ?? 'null' }})" style="background: var(--orange); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; margin-right: 0.25rem; cursor: pointer;">Edit</button>
                             <button onclick="showDeleteModal({{ $transaction->id }})" style="background: #dc3545; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer;">Delete</button>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" style="padding: 2rem; text-align: center; color: #6c757d;">No expense data yet</td>
+                        <td colspan="6" style="padding: 2rem; text-align: center; color: #6c757d;">No expense data yet</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -111,7 +115,7 @@
                         <i class="{{ $transaction->category->icon }}"></i> {{ $transaction->category->name }}
                     </span>
                     <div>
-                        <button onclick="editTransaction({{ $transaction->id }}, '{{ $transaction->description }}', {{ $transaction->amount }}, '{{ $transaction->transaction_date->format('Y-m') }}', {{ $transaction->category_id }})" style="background: var(--orange); color: white; border: none; padding: 0.4rem 0.75rem; border-radius: 4px; margin-right: 0.5rem; cursor: pointer; font-size: 0.8rem;">Edit</button>
+                        <button onclick="editTransaction({{ $transaction->id }}, '{{ $transaction->description }}', {{ $transaction->amount }}, '{{ $transaction->transaction_date->format('Y-m') }}', {{ $transaction->category_id }}, {{ $transaction->account_id ?? 'null' }})" style="background: var(--orange); color: white; border: none; padding: 0.4rem 0.75rem; border-radius: 4px; margin-right: 0.5rem; cursor: pointer; font-size: 0.8rem;">Edit</button>
                         <button onclick="showDeleteModal({{ $transaction->id }})" style="background: #dc3545; color: white; border: none; padding: 0.4rem 0.75rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Delete</button>
                     </div>
                 </div>
@@ -169,6 +173,15 @@
                         @endforeach
                     </select>
                 </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Account (Optional)</label>
+                    <select name="account_id" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="">Select Account</option>
+                        @foreach($accounts as $account)
+                            <option value="{{ $account->id }}">{{ $account->code }} - {{ $account->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div style="margin-bottom: 1.5rem;">
                     <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Amount</label>
                     <input type="number" name="amount" placeholder="0" min="0" step="0.01" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
@@ -221,6 +234,15 @@
                         @endforeach
                     </select>
                 </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Account (Optional)</label>
+                    <select id="editAccount" name="account_id" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="">Select Account</option>
+                        @foreach($accounts as $account)
+                            <option value="{{ $account->id }}">{{ $account->code }} - {{ $account->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div style="margin-bottom: 1.5rem;">
                     <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Amount</label>
                     <input type="number" id="editAmount" name="amount" min="0" step="0.01" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
@@ -267,9 +289,10 @@
                 if (row.children.length > 1) {
                     const text = row.textContent.toLowerCase();
                     const categoryText = row.children[2].textContent.toLowerCase();
+                    const accountText = row.children[3].textContent.toLowerCase();
                     const dateText = row.children[0].textContent;
                     
-                    const matchesSearch = text.includes(searchTerm);
+                    const matchesSearch = text.includes(searchTerm) || accountText.includes(searchTerm);
                     const matchesCategory = selectedCategory === '' || categoryText.includes(selectedCategory);
                     const matchesDate = checkDateMatch(dateText, selectedMonth, selectedYear);
                     
@@ -322,7 +345,7 @@
         }
         
         // Edit transaction function
-        function editTransaction(id, description, amount, date, categoryId) {
+        function editTransaction(id, description, amount, date, categoryId, accountId = null) {
             document.getElementById('editForm').action = '/transaksi/' + id;
             document.getElementById('editDescription').value = description;
             document.getElementById('editAmount').value = amount;
@@ -330,6 +353,7 @@
             document.getElementById('editMonth').value = month;
             document.getElementById('editYear').value = year;
             document.getElementById('editCategory').value = categoryId;
+            document.getElementById('editAccount').value = accountId || '';
             openModal('editModal');
         }
         
