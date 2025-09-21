@@ -26,14 +26,11 @@ COPY composer.json composer.lock ./
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-scripts
 
-# Copy package files
-COPY package*.json ./
+# Copy application code
+COPY . .
 
 # Install Node dependencies and build assets
 RUN npm ci && npm run build
-
-# Copy application code
-COPY . .
 
 # Set permissions
 RUN chown -R www-data:www-data /var/www \
