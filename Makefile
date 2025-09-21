@@ -19,23 +19,22 @@ install:
 
 # Setup test environment
 setup-test:
-	cp .env.testing .env
 	php artisan key:generate
-	php artisan migrate:fresh --seed --env=testing
-	php artisan config:cache
-	php artisan route:cache
+	php artisan migrate:fresh --seed
+	php artisan config:clear
+	php artisan route:clear
 
 # Run all tests
 test: setup-test
-	php artisan test --parallel
+	php artisan test
 
 # Run unit tests
 test-unit: setup-test
-	php artisan test --testsuite=Unit
+	php artisan test tests/Unit
 
 # Run feature tests
 test-feature: setup-test
-	php artisan test --testsuite=Feature
+	php artisan test tests/Feature
 
 # Run tests with coverage
 test-coverage: setup-test
