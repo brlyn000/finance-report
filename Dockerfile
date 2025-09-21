@@ -37,8 +37,9 @@ RUN chown -R www-data:www-data /var/www \
     && chmod -R 755 /var/www/storage \
     && chmod -R 755 /var/www/bootstrap/cache
 
-# Generate application key and optimize
-RUN php artisan key:generate --force \
+# Create .env file and generate key
+RUN cp .env.example .env \
+    && php artisan key:generate --force \
     && php artisan config:cache \
     && php artisan route:cache \
     && php artisan view:cache
