@@ -5,8 +5,8 @@ stages:
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
-  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-  LATEST_TAG: $CI_REGISTRY_IMAGE:latest
+  IMAGE_TAG: kronivamandira/finance-app:$CI_COMMIT_SHA
+  LATEST_TAG: kronivamandira/finance-app:latest
 
 # Test Stage
 test:
@@ -52,7 +52,7 @@ build:
   services:
     - docker:dind
   before_script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - echo $DOCKER_HUB_PASSWORD | docker login -u $DOCKER_HUB_USERNAME --password-stdin
   script:
     - docker build -t $IMAGE_TAG .
     - docker tag $IMAGE_TAG $LATEST_TAG

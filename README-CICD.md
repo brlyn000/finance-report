@@ -29,23 +29,21 @@ cd aplikasi-keuangan
 Masuk ke **GitLab Project > Settings > CI/CD > Variables** dan tambahkan:
 
 ```
-CI_REGISTRY_USER = <your-registry-username>
-CI_REGISTRY_PASSWORD = <your-registry-password>
-CI_REGISTRY = <your-registry-url>
+DOCKER_HUB_USERNAME = kronivamandira
+DOCKER_HUB_PASSWORD = <your-docker-hub-password>
 ```
 
-**Contoh untuk GitLab Container Registry:**
-```
-CI_REGISTRY_USER = gitlab-ci-token
-CI_REGISTRY_PASSWORD = <project-access-token>
-CI_REGISTRY = registry.gitlab.com
-```
+**Cara mendapatkan Docker Hub Password:**
+1. Login ke Docker Hub
+2. Go to Account Settings > Security
+3. Create New Access Token
+4. Copy token sebagai password
 
-### 3. Enable GitLab Container Registry
+### 3. Docker Hub Setup
 
-1. Masuk ke **Project > Packages & Registries > Container Registry**
-2. Pastikan Container Registry sudah enabled
-3. Catat URL registry: `registry.gitlab.com/username/project-name`
+1. **Login Docker Hub** dengan akun Google Anda
+2. **Repository**: `kronivamandira/finance-app`
+3. **Access Token**: Buat di Account Settings > Security
 
 ### 4. Konfigurasi GitLab Runner
 
@@ -110,7 +108,8 @@ Image yang dihasilkan:
 - **Base**: PHP 8.2 FPM Alpine
 - **Size**: ~200MB (optimized)
 - **Includes**: All dependencies & compiled assets
-- **Registry**: `registry.gitlab.com/username/aplikasi-keuangan`
+- **Registry**: `kronivamandira/finance-app`
+- **Tags**: `latest` dan `commit-sha`
 
 ## 📊 Monitoring Pipeline
 
