@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaction;
 use App\Models\Category;
+use App\Models\Account;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -168,5 +169,236 @@ class LaporanController extends Controller
         ));
         
         return $pdf->download('laporan-keuangan-' . $selectedYear . '.pdf');
+    }
+    
+    public function journal(Request $request)
+    {
+        $month = $request->get('month', now()->month);
+        $year = $request->get('year', now()->year);
+        $search = $request->get('search');
+        $userId = auth()->id();
+        
+        $query = Transaction::with(['account', 'category'])
+            ->where('user_id', $userId)
+            ->whereYear('transaction_date', $year)
+            ->whereMonth('transaction_date', $month);
+            
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('description', 'like', '%' . $search . '%')
+                  ->orWhereHas('category', function($q) use ($search) {
+                      $q->where('name', 'like', '%' . $search . '%');
+                  })
+                  ->orWhereHas('account', function($q) use ($search) {
+                      $q->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('code', 'like', '%' . $search . '%');
+                  });
+            });
+        }
+            
+        $transactions = $query->orderBy('transaction_date')
+            ->orderBy('id')
+            ->get();
+        
+        return view('laporan.journal', compact('transactions', 'month', 'year', 'search'));
+    }
+    
+    public function journalPdf(Request $request)
+    {
+        $month = $request->get('month', now()->month);
+        $year = $request->get('year', now()->year);
+        $userId = auth()->id();
+        
+        $transactions = Transaction::with(['account', 'category'])
+            ->where('user_id', $userId)
+            ->whereYear('transaction_date', $year)
+            ->whereMonth('transaction_date', $month)
+            ->orderBy('transaction_date')
+            ->orderBy('id')
+            ->get();
+        
+        $pdf = Pdf::loadView('laporan.journal-pdf', compact('transactions', 'month', 'year'));
+        
+        $monthName = date('F', mktime(0, 0, 0, $month, 1));
+        return $pdf->download("general-journal-{$monthName}-{$year}.pdf");
+    }
+    
+    public function ledger(Request $request)
+    {
+        $userId = auth()->id();
+        $accountId = $request->get('account_id');
+        $month = $request->get('month', now()->month);
+        $year = $request->get('year', now()->year);
+        $viewAll = $request->get('view_all');
+        $search = $request->get('search');
+        
+        $accounts = Account::orderBy('code')->get();
+        $account = null;
+        $transactions = collect();
+        $allAccountsData = [];
+        
+        if ($viewAll) {
+            foreach ($accounts as $acc) {
+                $query = Transaction::with(['account', 'category'])
+                    ->where('user_id', $userId)
+                    ->where('account_id', $acc->id)
+                    ->whereYear('transaction_date', $year)
+                    ->whereMonth('transaction_date', $month);
+                    
+                if ($search) {
+                    $query->where(function($q) use ($search) {
+                        $q->where('description', 'like', '%' . $search . '%')
+                          ->orWhereHas('category', function($q) use ($search) {
+                              $q->where('name', 'like', '%' . $search . '%');
+                          });
+                    });
+                }
+                
+                $accTransactions = $query->orderBy('transaction_date')->get();
+                
+                if ($accTransactions->count() > 0) {
+                    $allAccountsData[] = [
+                        'account' => $acc,
+                        'transactions' => $accTransactions
+                    ];
+                }
+            }
+        } elseif ($accountId) {
+            $account = Account::findOrFail($accountId);
+            $query = Transaction::with(['account', 'category'])
+                ->where('user_id', $userId)
+                ->where('account_id', $accountId)
+                ->whereYear('transaction_date', $year)
+                ->whereMonth('transaction_date', $month);
+                
+            if ($search) {
+                $query->where(function($q) use ($search) {
+                    $q->where('description', 'like', '%' . $search . '%')
+                      ->orWhereHas('category', function($q) use ($search) {
+                          $q->where('name', 'like', '%' . $search . '%');
+                      });
+                });
+            }
+                
+            $transactions = $query->orderBy('transaction_date')->get();
+        }
+        
+        return view('laporan.ledger', compact('accounts', 'account', 'transactions', 'allAccountsData', 'month', 'year', 'accountId', 'viewAll', 'search'));
+    }
+    
+    public function ledgerPdf(Request $request)
+    {
+        $userId = auth()->id();
+        $accountId = $request->get('account_id');
+        $month = $request->get('month', now()->month);
+        $year = $request->get('year', now()->year);
+        $viewAll = $request->get('view_all');
+        
+        $monthName = date('F', mktime(0, 0, 0, $month, 1));
+        
+        if ($viewAll) {
+            $accounts = Account::orderBy('code')->get();
+            $allAccountsData = [];
+            
+            foreach ($accounts as $account) {
+                $transactions = Transaction::with(['account', 'category'])
+                    ->where('user_id', $userId)
+                    ->where('account_id', $account->id)
+                    ->whereYear('transaction_date', $year)
+                    ->whereMonth('transaction_date', $month)
+                    ->orderBy('transaction_date')
+                    ->get();
+                
+                if ($transactions->count() > 0) {
+                    $allAccountsData[] = [
+                        'account' => $account,
+                        'transactions' => $transactions
+                    ];
+                }
+            }
+            
+            $pdf = Pdf::loadView('laporan.ledger-pdf', compact('allAccountsData', 'month', 'year'));
+            return $pdf->download("general-ledger-all-accounts-{$monthName}-{$year}.pdf");
+        }
+        
+        if ($accountId) {
+            $account = Account::findOrFail($accountId);
+            $transactions = Transaction::with(['account', 'category'])
+                ->where('user_id', $userId)
+                ->where('account_id', $accountId)
+                ->whereYear('transaction_date', $year)
+                ->whereMonth('transaction_date', $month)
+                ->orderBy('transaction_date')
+                ->get();
+            
+            $pdf = Pdf::loadView('laporan.ledger-pdf', compact('account', 'transactions', 'month', 'year'));
+            $accountCode = str_replace(' ', '-', $account->code);
+            return $pdf->download("general-ledger-{$accountCode}-{$monthName}-{$year}.pdf");
+        }
+        
+        return redirect()->back()->with('error', 'Please select an account');
+    }
+    
+    public function transactions(Request $request)
+    {
+        $userId = auth()->id();
+        $month = $request->get('month');
+        $year = $request->get('year', now()->year);
+        $type = $request->get('type');
+        $search = $request->get('search');
+        
+        $query = Transaction::with(['category', 'account'])
+            ->where('user_id', $userId)
+            ->whereYear('transaction_date', $year);
+        
+        if ($month) {
+            $query->whereMonth('transaction_date', $month);
+        }
+        
+        if ($type) {
+            $query->where('type', $type);
+        }
+        
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('description', 'like', '%' . $search . '%')
+                  ->orWhereHas('category', function($q) use ($search) {
+                      $q->where('name', 'like', '%' . $search . '%');
+                  })
+                  ->orWhereHas('account', function($q) use ($search) {
+                      $q->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('code', 'like', '%' . $search . '%');
+                  });
+            });
+        }
+        
+        $transactions = $query->orderBy('transaction_date', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(20);
+        
+        // Calculate totals for current filter
+        $totalIncome = Transaction::where('user_id', $userId)
+            ->where('type', 'income')
+            ->whereYear('transaction_date', $year)
+            ->when($month, function($q) use ($month) {
+                return $q->whereMonth('transaction_date', $month);
+            })
+            ->sum('amount');
+            
+        $totalExpense = Transaction::where('user_id', $userId)
+            ->where('type', 'expense')
+            ->whereYear('transaction_date', $year)
+            ->when($month, function($q) use ($month) {
+                return $q->whereMonth('transaction_date', $month);
+            })
+            ->sum('amount');
+        
+        $categories = Category::where('user_id', $userId)->get();
+        $accounts = Account::orderBy('code')->get();
+        
+        return view('laporan.transactions', compact(
+            'transactions', 'totalIncome', 'totalExpense', 
+            'categories', 'accounts', 'month', 'year', 'type', 'search'
+        ));
     }
 }

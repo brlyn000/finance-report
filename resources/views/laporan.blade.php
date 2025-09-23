@@ -20,9 +20,20 @@
                     Showing data for year {{ $selectedYear }}
                 </div>
             </div>
-            <a href="{{ route('laporan.export-pdf', ['year' => $selectedYear]) }}" style="background: var(--orange); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
-                <i class="fas fa-file-pdf" style="margin-right: 0.5rem;"></i>Export PDF
-            </a>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="{{ route('laporan.journal') }}" style="background: #28a745; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
+                    <i class="fas fa-book" style="margin-right: 0.5rem;"></i>Journal
+                </a>
+                <a href="{{ route('laporan.ledger') }}" style="background: var(--blue-dark); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
+                    <i class="fas fa-book-open" style="margin-right: 0.5rem;"></i>Ledger
+                </a>
+                <a href="{{ route('laporan.transactions') }}" style="background: var(--orange); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
+                    <i class="fas fa-list" style="margin-right: 0.5rem;"></i>Transactions
+                </a>
+                <a href="{{ route('laporan.export-pdf', ['year' => $selectedYear]) }}" style="background: #dc3545; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
+                    <i class="fas fa-file-pdf" style="margin-right: 0.5rem;"></i>Export PDF
+                </a>
+            </div>
         </form>
     </div>
 

@@ -21,48 +21,51 @@
         </div>
 
         @if($journalEntries->count() > 0)
+        <!-- Journal Title -->
+        <div style="text-align: center; margin-bottom: 1rem;">
+            <h2 style="background: #ffff00; color: black; padding: 0.5rem; margin: 0; border: 2px solid black; font-weight: bold;">Jurnal Umum - Perusahaan Jasa (Januari 2025)</h2>
+        </div>
+        
         <!-- Journal Entries Table -->
-        <div style="background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 2rem;">
+        <div style="background: white; border: 2px solid black; overflow: hidden; margin-bottom: 2rem;">
             <div style="overflow-x: auto;">
                 <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
-                    <thead style="background: linear-gradient(135deg, var(--blue-dark), #002a5c); color: white;">
+                    <thead style="background: #ffff00; color: black; border: 2px solid black;">
                         <tr>
-                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Date</th>
-                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Reference</th>
-                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Description</th>
-                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Account</th>
-                            <th style="padding: 1rem; text-align: right; font-weight: 600;">Debit</th>
-                            <th style="padding: 1rem; text-align: right; font-weight: 600;">Credit</th>
+                            <th style="padding: 0.5rem; text-align: center; font-weight: 600; border: 1px solid black;">Tanggal</th>
+                            <th style="padding: 0.5rem; text-align: center; font-weight: 600; border: 1px solid black;">No. Bukti Transaksi</th>
+                            <th style="padding: 0.5rem; text-align: center; font-weight: 600; border: 1px solid black;">Kode Akun</th>
+                            <th style="padding: 0.5rem; text-align: center; font-weight: 600; border: 1px solid black;">Keterangan</th>
+                            <th style="padding: 0.5rem; text-align: center; font-weight: 600; border: 1px solid black;">Debit (Rp)</th>
+                            <th style="padding: 0.5rem; text-align: center; font-weight: 600; border: 1px solid black;">Kredit (Rp)</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($journalEntries as $entry)
                             @foreach($entry->ledgerEntries as $index => $ledger)
-                            <tr style="border-bottom: 1px solid #f1f3f4; {{ $index === 0 ? 'border-top: 2px solid var(--orange);' : '' }}">
+                            <tr style="border: 1px solid black;">
                                 @if($index === 0)
-                                <td style="padding: 1rem; font-weight: 600; color: var(--blue-dark);">{{ $entry->entry_date->format('d/m/Y') }}</td>
-                                <td style="padding: 1rem; font-size: 0.9rem; color: #6c757d;">{{ $entry->reference_number }}</td>
-                                <td style="padding: 1rem; font-weight: 500;">{{ $entry->description }}</td>
+                                <td style="padding: 0.5rem; text-align: center; border: 1px solid black;">{{ $entry->entry_date->format('d-M') }}</td>
+                                <td style="padding: 0.5rem; text-align: center; border: 1px solid black;"></td>
                                 @else
-                                <td style="padding: 1rem;"></td>
-                                <td style="padding: 1rem;"></td>
-                                <td style="padding: 1rem;"></td>
+                                <td style="padding: 0.5rem; border: 1px solid black;"></td>
+                                <td style="padding: 0.5rem; border: 1px solid black;"></td>
                                 @endif
-                                <td style="padding: 1rem; {{ $ledger->debit_amount > 0 ? 'font-weight: 600;' : 'padding-left: 2rem; font-style: italic;' }}">
-                                    <span style="color: {{ $ledger->debit_amount > 0 ? 'var(--blue-dark)' : '#6c757d' }}; font-size: 0.9rem;">
-                                        {{ $ledger->account->code }}
-                                    </span>
-                                    <span style="margin-left: 0.5rem;">{{ $ledger->account->name }}</span>
+                                <td style="padding: 0.5rem; text-align: center; border: 1px solid black; font-weight: 600;">
+                                    {{ $ledger->account ? $ledger->account->code : 'N/A' }}
                                 </td>
-                                <td style="padding: 1rem; text-align: right; font-weight: 600; color: #28a745;">
-                                    {{ $ledger->debit_amount > 0 ? '$' . number_format($ledger->debit_amount, 0, ',', '.') : '' }}
+                                <td style="padding: 0.5rem; border: 1px solid black; {{ $ledger->debit_amount > 0 ? '' : 'padding-left: 1rem;' }}">
+                                    {{ $ledger->account ? $ledger->account->name : 'No Account' }}
                                 </td>
-                                <td style="padding: 1rem; text-align: right; font-weight: 600; color: #dc3545;">
-                                    {{ $ledger->credit_amount > 0 ? '$' . number_format($ledger->credit_amount, 0, ',', '.') : '' }}
+                                <td style="padding: 0.5rem; text-align: right; border: 1px solid black;">
+                                    {{ $ledger->debit_amount > 0 ? number_format($ledger->debit_amount, 0, ',', '.') : '' }}
+                                </td>
+                                <td style="padding: 0.5rem; text-align: right; border: 1px solid black;">
+                                    {{ $ledger->credit_amount > 0 ? number_format($ledger->credit_amount, 0, ',', '.') : '' }}
                                 </td>
                             </tr>
                             @endforeach
-                            <tr><td colspan="6" style="height: 8px; background: #f8f9fa;"></td></tr>
+
                         @endforeach
                     </tbody>
                 </table>

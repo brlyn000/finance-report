@@ -339,7 +339,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h3 style="color: #6c757d; font-size: 0.9rem; margin-bottom: 0.5rem;">Total Income</h3>
-                    <p style="font-size: 1.75rem; font-weight: bold; color: #28a745;" class="amount-display">{{ formatCurrency($totalIncome, true) }}</p>
+                    <p style="font-size: 1.75rem; font-weight: bold; color: #28a745;" class="amount-display">${{ number_format($totalIncome, 0, '.', ',') }}</p>
                     <span style="color: {{ $incomeChange >= 0 ? '#28a745' : '#dc3545' }}; font-size: 0.8rem;">
                         {{ $incomeChange >= 0 ? '↗' : '↘' }} {{ $incomeChange >= 0 ? '+' : '' }}{{ number_format($incomeChange, 1) }}% from last month
                     </span>
@@ -352,7 +352,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h3 style="color: #6c757d; font-size: 0.9rem; margin-bottom: 0.5rem;">Total Expenses</h3>
-                    <p style="font-size: 1.75rem; font-weight: bold; color: #dc3545;" class="amount-display">{{ formatCurrency($totalExpense, true) }}</p>
+                    <p style="font-size: 1.75rem; font-weight: bold; color: #dc3545;" class="amount-display">${{ number_format($totalExpense, 0, '.', ',') }}</p>
                     <span style="color: {{ $expenseChange >= 0 ? '#dc3545' : '#28a745' }}; font-size: 0.8rem;">
                         {{ $expenseChange >= 0 ? '↗' : '↘' }} {{ $expenseChange >= 0 ? '+' : '' }}{{ number_format($expenseChange, 1) }}% from last month
                     </span>
@@ -365,7 +365,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h3 style="color: #6c757d; font-size: 0.9rem; margin-bottom: 0.5rem;">Net Balance</h3>
-                    <p style="font-size: 1.75rem; font-weight: bold; color: var(--blue-dark);" class="amount-display">{{ formatCurrency($balance, true) }}</p>
+                    <p style="font-size: 1.75rem; font-weight: bold; color: var(--blue-dark);" class="amount-display">${{ number_format($balance, 0, '.', ',') }}</p>
                     <span style="color: {{ $balanceChange >= 0 ? '#28a745' : '#dc3545' }}; font-size: 0.8rem;">
                         {{ $balanceChange >= 0 ? '↗' : '↘' }} {{ $balanceChange >= 0 ? '+' : '' }}{{ number_format($balanceChange, 1) }}% from last month
                     </span>
@@ -404,7 +404,7 @@
                         </div>
                     </div>
                     <div class="transaction-amount" style="color: {{ $transaction->type === 'income' ? '#28a745' : '#dc3545' }}; font-weight: 600; white-space: nowrap; margin-left: 0.5rem; flex-shrink: 0; font-size: 0.85rem;">
-                        {{ $transaction->type === 'income' ? '+' : '-' }}{{ formatCurrency($transaction->amount, true) }}
+                        {{ $transaction->type === 'income' ? '+' : '-' }}${{ number_format($transaction->amount, 0, '.', ',') }}
                     </div>
                 </div>
                 @empty
@@ -420,19 +420,11 @@
     <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
         <h3 style="color: var(--blue-dark); font-weight: 600; margin-bottom: 1rem;">Quick Actions</h3>
         <div class="quick-actions">
-            <a href="{{ route('pemasukan') }}" class="action-btn" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; text-decoration: none;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-                <i class="fas fa-plus-circle" style="font-size: 1.5rem;"></i>
+            <a href="{{ route('laporan.transactions') }}" class="action-btn" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; text-decoration: none;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                <i class="fas fa-list" style="font-size: 1.5rem;"></i>
                 <div style="text-align: left;">
-                    <div>Add Income</div>
-                    <div style="font-size: 0.8rem; opacity: 0.9;">Record new income</div>
-                </div>
-            </a>
-            
-            <a href="{{ route('pengeluaran') }}" class="action-btn" style="background: linear-gradient(135deg, #dc3545, #e74c3c); color: white; text-decoration: none;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-                <i class="fas fa-minus-circle" style="font-size: 1.5rem;"></i>
-                <div style="text-align: left;">
-                    <div>Add Expense</div>
-                    <div style="font-size: 0.8rem; opacity: 0.9;">Record new expense</div>
+                    <div>Transactions</div>
+                    <div style="font-size: 0.8rem; opacity: 0.9;">Manage transactions</div>
                 </div>
             </a>
             

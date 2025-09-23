@@ -570,12 +570,6 @@
                 <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="fas fa-tachometer-alt"></i> Dashboard
                 </a>
-                <a href="{{ route('pemasukan') }}" class="nav-item {{ request()->routeIs('pemasukan') ? 'active' : '' }}">
-                    <i class="fas fa-arrow-up"></i> Income
-                </a>
-                <a href="{{ route('pengeluaran') }}" class="nav-item {{ request()->routeIs('pengeluaran') ? 'active' : '' }}">
-                    <i class="fas fa-arrow-down"></i> Expenses
-                </a>
                 <a href="{{ route('laporan') }}" class="nav-item {{ request()->routeIs('laporan') ? 'active' : '' }}">
                     <i class="fas fa-chart-line"></i> Reports
                 </a>
@@ -632,21 +626,17 @@
             <i class="fas fa-tachometer-alt"></i>
             <span>Dashboard</span>
         </a>
-        <a href="{{ route('pemasukan') }}" class="bottom-nav-item {{ request()->routeIs('pemasukan') ? 'active' : '' }}">
-            <i class="fas fa-arrow-up"></i>
-            <span>Income</span>
-        </a>
-        <a href="{{ route('pengeluaran') }}" class="bottom-nav-item {{ request()->routeIs('pengeluaran') ? 'active' : '' }}">
-            <i class="fas fa-arrow-down"></i>
-            <span>Expenses</span>
-        </a>
-        <a href="{{ route('laporan') }}" class="bottom-nav-item {{ request()->routeIs('laporan') ? 'active' : '' }}">
+        <a href="{{ route('laporan') }}" class="bottom-nav-item {{ request()->routeIs('laporan*') ? 'active' : '' }}">
             <i class="fas fa-chart-line"></i>
             <span>Reports</span>
         </a>
-        <a href="{{ route('profile.edit') }}" class="bottom-nav-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
-            <i class="fas fa-cog"></i>
-            <span>Profile</span>
+        <a href="{{ route('kategori.index') }}" class="bottom-nav-item {{ request()->routeIs('kategori.index') ? 'active' : '' }}">
+            <i class="fas fa-tags"></i>
+            <span>Categories</span>
+        </a>
+        <a href="{{ route('accounts.index') }}" class="bottom-nav-item {{ request()->routeIs('accounts.*') ? 'active' : '' }}">
+            <i class="fas fa-list-alt"></i>
+            <span>COA</span>
         </a>
     </nav>
     

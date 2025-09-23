@@ -99,14 +99,14 @@
                 <td>{{ $transaction->bukti_no ?: '-' }}</td>
                 <td>
                     @if($transaction->account)
-                        {{ $transaction->account->code }}
+                        {{ $transaction->account ? $transaction->account->code : 'N/A' }}
                     @else
                         -
                     @endif
                 </td>
                 <td>
                     @if($transaction->account)
-                        {{ $transaction->account->name }}
+                        {{ $transaction->account ? $transaction->account->name : 'No Account' }}
                     @else
                         {{ $transaction->description }}
                     @endif

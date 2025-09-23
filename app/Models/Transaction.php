@@ -16,11 +16,15 @@ class Transaction extends Model
         'type',
         'description',
         'amount',
-        'transaction_date'
+        'transaction_date',
+        'debit',
+        'credit'
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'debit' => 'decimal:2',
+        'credit' => 'decimal:2',
         'transaction_date' => 'date'
     ];
 

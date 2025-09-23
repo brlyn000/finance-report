@@ -87,8 +87,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
-    Route::get('/pemasukan', [TransactionController::class, 'income'])->name('pemasukan');
-    Route::get('/pengeluaran', [TransactionController::class, 'expense'])->name('pengeluaran');
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
     Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export-pdf');
     
@@ -113,6 +111,26 @@ Route::middleware('auth')->group(function () {
     Route::post('/transaksi', [TransactionController::class, 'store'])->name('transaksi.store');
     Route::put('/transaksi/{transaction}', [TransactionController::class, 'update'])->name('transaksi.update');
     Route::delete('/transaksi/{transaction}', [TransactionController::class, 'destroy'])->name('transaksi.destroy');
+    
+    // Redirect old routes to new transactions page
+    Route::redirect('/pemasukan', '/laporan/transactions')->name('pemasukan');
+    Route::redirect('/pengeluaran', '/laporan/transactions')->name('pengeluaran');
+    
+    // Transaction routes moved to reports
+    Route::get('/laporan/transactions', [LaporanController::class, 'transactions'])->name('laporan.transactions');
+    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+    Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+    Route::delete('/transactions-all/destroy', [TransactionController::class, 'destroyAll'])->name('transactions.destroyAll');
+    
+    // Journal routes
+    Route::get('/laporan/journal', [LaporanController::class, 'journal'])->name('laporan.journal');
+    Route::get('/laporan/journal/pdf', [LaporanController::class, 'journalPdf'])->name('laporan.journal.pdf');
+    
+    // Ledger routes
+    Route::get('/laporan/ledger', [LaporanController::class, 'ledger'])->name('laporan.ledger');
+    Route::get('/laporan/ledger/pdf', [LaporanController::class, 'ledgerPdf'])->name('laporan.ledger.pdf');
 });
 
 require __DIR__.'/auth.php';
