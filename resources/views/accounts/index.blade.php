@@ -1,8 +1,24 @@
 <x-layouts.app title="Chart of Accounts">
 <div style="padding: 2rem; background: #f8f9fa; min-height: 100vh;">
     <div style="max-width: 1200px; margin: 0 auto;">
+        <!-- Breadcrumbs -->
+        <div style="margin-bottom: 1rem;">
+            <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #6c757d;">
+                <a href="{{ route('dashboard') }}" style="color: var(--blue-dark); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+                <span>Chart of Accounts</span>
+            </nav>
+        </div>
+        
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-            <h1 style="color: var(--blue-dark); font-size: 2rem; font-weight: bold;">Chart of Accounts</h1>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="{{ route('dashboard') }}" style="background: white; color: var(--blue-dark); border: 1px solid #e9ecef; padding: 0.5rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h1 style="color: var(--blue-dark); font-size: 2rem; font-weight: bold; margin: 0;">Chart of Accounts</h1>
+            </div>
             <button onclick="showAddModal()" style="background: var(--orange); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 500;">Add Account</button>
         </div>
 
@@ -24,7 +40,8 @@
             <div style="background: var(--blue-dark); color: white; padding: 1rem; font-weight: bold; font-size: 1.1rem;">
                 {{ $title }}
             </div>
-            <div style="overflow-x: auto;">
+            <!-- Desktop Table -->
+            <div class="desktop-table" style="overflow-x: auto;">
                 <table style="width: 100%; border-collapse: collapse;">
                     <thead style="background: #f8f9fa;">
                         <tr>
@@ -59,6 +76,46 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Mobile Cards -->
+            <div class="mobile-cards" style="display: none;">
+                @foreach($accounts[$type] as $account)
+                <div style="padding: 1.5rem; border-bottom: 1px solid #f1f3f4; background: white;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--blue-dark); font-weight: 600;">{{ $account->name }}</h4>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <span style="background: var(--blue-dark); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">{{ $account->code }}</span>
+                                <span style="background: #e9ecef; color: #6c757d; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem;">
+                                    {{ ucwords(str_replace('_', ' ', $account->subtype)) }}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="background: {{ $account->is_active ? '#28a745' : '#dc3545' }}; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">
+                                {{ $account->is_active ? '✓ Active' : '✗ Inactive' }}
+                            </span>
+                        </div>
+                    </div>
+                    @if($account->description)
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div style="font-weight: 500; color: var(--blue-dark); margin-bottom: 0.5rem; font-size: 0.9rem;">Description</div>
+                        <div style="color: #6c757d; font-size: 0.9rem;">{{ $account->description }}</div>
+                    </div>
+                    @endif
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                        <button onclick="editAccount({{ $account->id }}, '{{ $account->code }}', '{{ $account->name }}', '{{ $account->type }}', '{{ $account->subtype }}', '{{ $account->description }}', {{ $account->is_active ? 'true' : 'false' }})" 
+                                style="background: var(--orange); color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button onclick="deleteAccount({{ $account->id }})" 
+                                style="background: #dc3545; color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+                @endforeach
+            </div>
         </div>
         @endif
         @endforeach
@@ -66,8 +123,8 @@
 </div>
 
 <!-- Add/Edit Modal -->
-<div id="accountModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-    <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px;">
+<div id="accountModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+    <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto;">
         <h3 id="modalTitle" style="color: var(--blue-dark); margin-bottom: 1.5rem;">Add Account</h3>
         <form id="accountForm" method="POST">
             @csrf
@@ -114,7 +171,7 @@
                 </label>
             </div>
             
-            <div style="display: flex; gap: 1rem;">
+            <div style="display: flex; gap: 1rem; padding-bottom: 2rem;">
                 <button type="submit" style="flex: 1; background: var(--orange); color: white; border: none; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 500;">Save</button>
                 <button type="button" onclick="closeModal()" style="flex: 1; background: #6c757d; color: white; border: none; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 500;">Cancel</button>
             </div>
@@ -202,4 +259,11 @@ function deleteAccount(id) {
     }
 }
 </script>
+
+<style>
+@media (max-width: 768px) {
+    .desktop-table { display: none !important; }
+    .mobile-cards { display: block !important; }
+}
+</style>
 </x-layouts.app>

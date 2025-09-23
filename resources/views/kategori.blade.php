@@ -1,4 +1,15 @@
 <x-layouts.app title="Kategori">
+    <!-- Breadcrumbs -->
+    <div style="margin-bottom: 1rem;">
+        <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #6c757d;">
+            <a href="{{ route('dashboard') }}" style="color: var(--blue-dark); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            <span>Categories</span>
+        </nav>
+    </div>
+    
     @if(session('success'))
     <div style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #c3e6cb;">
         <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i>
@@ -8,8 +19,13 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <h2 style="color: var(--blue-dark); font-weight: 600; margin-bottom: 0.5rem;">Manage Categories</h2>
-            <p style="color: #6c757d;">Set up categories to group your transactions</p>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                <a href="{{ route('dashboard') }}" style="background: white; color: var(--blue-dark); border: 1px solid #e9ecef; padding: 0.5rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h2 style="color: var(--blue-dark); font-weight: 600; margin: 0;">Manage Categories</h2>
+            </div>
+            <p style="color: #6c757d; margin: 0;">Set up categories to group your transactions</p>
         </div>
         <button style="background: var(--orange); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;" onclick="openModal('addModal')">
             <i class="fas fa-plus"></i> Add Category
@@ -78,7 +94,8 @@
             </h3>
         </div>
         
-        <div style="overflow-x: auto;">
+        <!-- Desktop Table -->
+        <div class="desktop-table" style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse;">
                 <thead style="background: #f8f9fa;">
                     <tr>
@@ -160,11 +177,64 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Mobile Cards -->
+        <div class="mobile-cards" style="display: none;">
+            @forelse($categories as $category)
+            <div class="category-row" data-type="{{ $category->type }}" style="padding: 1.5rem; border-bottom: 1px solid #f1f3f4; background: white;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                        <div style="background: {{ $category->type === 'income' ? '#28a745' : '#dc3545' }}; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="{{ $category->icon }}" style="font-size: 1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--blue-dark); font-weight: 600;">{{ $category->name }}</h4>
+                            <span style="background: {{ $category->type === 'income' ? '#28a745' : '#dc3545' }}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.7rem; font-weight: 500;">
+                                {{ $category->type === 'income' ? '💰 Income' : '💸 Expenses' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="background: #f8f9fa; padding: 0.5rem 1rem; border-radius: 20px; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: var(--blue-dark); font-size: 1.1rem;">{{ $category->transactions_count ?? 0 }}</span>
+                            <div style="font-size: 0.7rem; color: #6c757d;">transactions</div>
+                        </div>
+                    </div>
+                </div>
+                @if($category->description)
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <div style="font-weight: 500; color: var(--blue-dark); margin-bottom: 0.5rem; font-size: 0.9rem;">Description</div>
+                    <div style="color: #6c757d; font-size: 0.9rem;">{{ $category->description }}</div>
+                </div>
+                @endif
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button onclick="editCategory({{ $category->id }}, '{{ $category->name }}', '{{ $category->type }}', '{{ $category->icon }}', '{{ $category->description }}')" 
+                            style="background: var(--orange); color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button onclick="showDeleteModal({{ $category->id }}, '{{ $category->name }}')" 
+                            style="background: #dc3545; color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+            @empty
+            <div style="padding: 3rem; text-align: center; color: #6c757d;">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                    <i class="fas fa-folder-open" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <div>
+                        <h4 style="margin: 0; color: #6c757d;">No categories yet</h4>
+                        <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">Add your first category to start grouping transactions</p>
+                    </div>
+                </div>
+            </div>
+            @endforelse
+        </div>
     </div>
 
     <!-- Modal Add -->
-    <div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                 <div style="background: var(--orange); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-plus"></i>
@@ -215,7 +285,7 @@
                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; height: 80px; resize: vertical; font-size: 0.9rem;"></textarea>
                 </div>
                 
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-bottom: 2rem;">
                     <button type="button" onclick="closeModal('addModal')" 
                             style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem;">
                         <i class="fas fa-times" style="margin-right: 0.5rem;"></i>Cancel
@@ -230,8 +300,8 @@
     </div>
 
     <!-- Modal Edit -->
-    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                 <div style="background: var(--orange); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-edit"></i>
@@ -279,7 +349,7 @@
                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; height: 80px; resize: vertical; font-size: 0.9rem;"></textarea>
                 </div>
                 
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-bottom: 2rem;">
                     <button type="button" onclick="closeModal('editModal')" 
                             style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem;">
                         <i class="fas fa-times" style="margin-right: 0.5rem;"></i>Cancel
@@ -332,6 +402,19 @@
                 row.style.display = selectedType === '' || rowType === selectedType ? '' : 'none';
             });
         });
+        
+        // Responsive CSS
+        if (!document.getElementById('kategori-responsive-style')) {
+            const responsiveStyle = document.createElement('style');
+            responsiveStyle.id = 'kategori-responsive-style';
+            responsiveStyle.textContent = `
+                @media (max-width: 768px) {
+                    .desktop-table { display: none !important; }
+                    .mobile-cards { display: block !important; }
+                }
+            `;
+            document.head.appendChild(responsiveStyle);
+        }
 
         // Row hover effect
         document.querySelectorAll('.category-row').forEach(row => {
@@ -385,11 +468,11 @@
     </script>
     
     <!-- Custom Confirmation Modal -->
-    <div id="confirmModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 400px; text-align: center;">
+    <div id="confirmModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 400px; text-align: center;">
             <h3 id="confirmTitle" style="color: var(--blue-dark); margin-bottom: 1rem;">Confirm Action</h3>
             <p id="confirmMessage" style="color: #6c757d; margin-bottom: 2rem;">Are you sure you want to proceed?</p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
+            <div style="display: flex; gap: 1rem; justify-content: center; padding-bottom: 1rem;">
                 <button onclick="closeConfirmModal()" style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">Cancel</button>
                 <button onclick="confirmAction()" style="background: #dc3545; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">Confirm</button>
             </div>

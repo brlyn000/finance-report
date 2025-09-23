@@ -140,6 +140,14 @@
             border-top: 1px solid rgba(255,255,255,0.1);
         }
         
+        /* Modal positioning fix for mobile */
+        @media (max-width: 1024px) {
+            .sidebar-footer {
+                bottom: 80px;
+                padding-bottom: 1rem;
+            }
+        }
+        
         .user-info {
             display: flex;
             align-items: center;
@@ -468,6 +476,8 @@
             
             .sidebar-footer {
                 padding: 1rem;
+                bottom: 80px;
+                padding-bottom: 1rem;
             }
             
             .btn-logout {
@@ -731,16 +741,19 @@
         });
         
         // Add ripple animation CSS
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes ripple {
-                to {
-                    transform: scale(4);
-                    opacity: 0;
+        if (!document.getElementById('ripple-animation-style')) {
+            const rippleStyle = document.createElement('style');
+            rippleStyle.id = 'ripple-animation-style';
+            rippleStyle.textContent = `
+                @keyframes ripple {
+                    to {
+                        transform: scale(4);
+                        opacity: 0;
+                    }
                 }
-            }
-        `;
-        document.head.appendChild(style);
+            `;
+            document.head.appendChild(rippleStyle);
+        }
         
         // Smooth scroll reveal animation
         const observerOptions = {

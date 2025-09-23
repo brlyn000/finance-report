@@ -1,8 +1,26 @@
 <x-layouts.app title="Transactions">
+    <!-- Breadcrumbs -->
+    <div style="margin-bottom: 1rem;">
+        <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #6c757d;">
+            <a href="{{ route('dashboard') }}" style="color: var(--blue-dark); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            <a href="{{ route('laporan') }}" style="color: var(--blue-dark); text-decoration: none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Reports</a>
+            <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            <span>Transactions</span>
+        </nav>
+    </div>
+    
     <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 2rem; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.2);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem;">
             <div>
-                <h2 style="color: var(--blue-dark); font-weight: 700; margin-bottom: 0.5rem; font-size: 1.75rem;">Transaction Management</h2>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                    <a href="{{ route('laporan') }}" style="background: rgba(255,255,255,0.9); color: var(--blue-dark); border: none; padding: 0.5rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                    <h2 style="color: var(--blue-dark); font-weight: 700; margin: 0; font-size: 1.75rem;">Transaction Management</h2>
+                </div>
                 <p style="color: #6c757d; font-size: 1rem; margin: 0;">Manage all your financial transactions</p>
             </div>
             <div style="display: flex; gap: 1rem; align-items: center;">
@@ -193,8 +211,8 @@
     @endif
 
     <!-- Add/Edit Modal -->
-    <div id="transactionModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+    <div id="transactionModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 99999; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto; margin: auto; position: relative;">
             <h3 id="modalTitle" style="margin: 0 0 1.5rem 0; color: var(--blue-dark);">Add Transaction</h3>
             <form id="transactionForm">
                 <input type="hidden" id="transactionId">
@@ -255,7 +273,7 @@
                         <input type="number" id="credit_amount" min="0" step="0.01" style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px;">
                     </div>
                 </div>
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-bottom: 2rem;">
                     <button type="button" onclick="closeModal()" style="background: #6c757d; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;">Cancel</button>
                     <button type="submit" style="background: var(--blue-dark); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;">Save</button>
                 </div>

@@ -8,30 +8,17 @@
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['title' => 'Kategori']); ?>
-<style>
-@media (max-width: 768px) {
-    .mobile-category-card {
-        display: block !important;
-        background: white;
-        border-radius: 12px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        border-left: 4px solid var(--orange);
-    }
-    .desktop-table {
-        display: none !important;
-    }
-}
-@media (min-width: 769px) {
-    .mobile-category-card {
-        display: none !important;
-    }
-    .desktop-table {
-        display: block !important;
-    }
-}
-</style>
+    <!-- Breadcrumbs -->
+    <div style="margin-bottom: 1rem;">
+        <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #6c757d;">
+            <a href="<?php echo e(route('dashboard')); ?>" style="color: var(--blue-dark); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            <span>Categories</span>
+        </nav>
+    </div>
+    
     <?php if(session('success')): ?>
     <div style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #c3e6cb;">
         <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i>
@@ -42,8 +29,13 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <h2 style="color: var(--blue-dark); font-weight: 600; margin-bottom: 0.5rem;">Manage Categories</h2>
-            <p style="color: #6c757d;">Set up categories to group your transactions</p>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                <a href="<?php echo e(route('dashboard')); ?>" style="background: white; color: var(--blue-dark); border: 1px solid #e9ecef; padding: 0.5rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h2 style="color: var(--blue-dark); font-weight: 600; margin: 0;">Manage Categories</h2>
+            </div>
+            <p style="color: #6c757d; margin: 0;">Set up categories to group your transactions</p>
         </div>
         <button style="background: var(--orange); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;" onclick="openModal('addModal')">
             <i class="fas fa-plus"></i> Add Category
@@ -197,45 +189,50 @@
                 </tbody>
             </table>
         </div>
-        
+
         <!-- Mobile Cards -->
-        <div class="mobile-category-card" style="display: none; padding: 0;">
+        <div class="mobile-cards" style="display: none;">
             <?php $__empty_1 = true; $__currentLoopData = $categories; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-            <div class="mobile-category-card">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <div style="background: <?php echo e($category->type === 'income' ? '#28a745' : '#dc3545'); ?>; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                            <i class="<?php echo e($category->icon); ?>" style="font-size: 1rem;"></i>
+            <div class="category-row" data-type="<?php echo e($category->type); ?>" style="padding: 1.5rem; border-bottom: 1px solid #f1f3f4; background: white;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                        <div style="background: <?php echo e($category->type === 'income' ? '#28a745' : '#dc3545'); ?>; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="<?php echo e($category->icon); ?>" style="font-size: 1.2rem;"></i>
                         </div>
                         <div>
-                            <div style="font-weight: 600; color: var(--blue-dark); font-size: 0.95rem;"><?php echo e($category->name); ?></div>
-                            <div style="font-size: 0.8rem; color: #6c757d;"><?php echo e($category->icon); ?></div>
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--blue-dark); font-weight: 600;"><?php echo e($category->name); ?></h4>
+                            <span style="background: <?php echo e($category->type === 'income' ? '#28a745' : '#dc3545'); ?>; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.7rem; font-weight: 500;">
+                                <?php echo e($category->type === 'income' ? '💰 Income' : '💸 Expenses'); ?>
+
+                            </span>
                         </div>
                     </div>
-                    <span style="background: <?php echo e($category->type === 'income' ? '#28a745' : '#dc3545'); ?>; color: white; padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 500;">
-                        <?php echo e($category->type === 'income' ? 'Income' : 'Expense'); ?>
-
-                    </span>
-                </div>
-                <div style="display: grid; gap: 0.5rem; margin-bottom: 1rem;">
-                    <?php if($category->description): ?>
-                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f1f3f4;">
-                        <span style="font-size: 0.8rem; color: #6c757d;">Description:</span>
-                        <span style="font-size: 0.85rem; font-weight: 500;"><?php echo e(Str::limit($category->description, 30)); ?></span>
-                    </div>
-                    <?php endif; ?>
-                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f1f3f4;">
-                        <span style="font-size: 0.8rem; color: #6c757d;">Transactions:</span>
-                        <span style="font-size: 0.85rem; font-weight: 500;"><?php echo e($category->transactions_count ?? 0); ?></span>
+                    <div style="text-align: right;">
+                        <div style="background: #f8f9fa; padding: 0.5rem 1rem; border-radius: 20px; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: var(--blue-dark); font-size: 1.1rem;"><?php echo e($category->transactions_count ?? 0); ?></span>
+                            <div style="font-size: 0.7rem; color: #6c757d;">transactions</div>
+                        </div>
                     </div>
                 </div>
-                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                    <button onclick="editCategory(<?php echo e($category->id); ?>, '<?php echo e($category->name); ?>', '<?php echo e($category->type); ?>', '<?php echo e($category->icon); ?>', '<?php echo e($category->description); ?>')" style="background: linear-gradient(135deg, var(--orange), #e6741a); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.8rem;">Edit</button>
-                    <button onclick="showDeleteModal(<?php echo e($category->id); ?>, '<?php echo e($category->name); ?>')" style="background: linear-gradient(135deg, #dc3545, #e74c3c); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.8rem;">Delete</button>
+                <?php if($category->description): ?>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <div style="font-weight: 500; color: var(--blue-dark); margin-bottom: 0.5rem; font-size: 0.9rem;">Description</div>
+                    <div style="color: #6c757d; font-size: 0.9rem;"><?php echo e($category->description); ?></div>
+                </div>
+                <?php endif; ?>
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button onclick="editCategory(<?php echo e($category->id); ?>, '<?php echo e($category->name); ?>', '<?php echo e($category->type); ?>', '<?php echo e($category->icon); ?>', '<?php echo e($category->description); ?>')" 
+                            style="background: var(--orange); color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button onclick="showDeleteModal(<?php echo e($category->id); ?>, '<?php echo e($category->name); ?>')" 
+                            style="background: #dc3545; color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
                 </div>
             </div>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-            <div style="padding: 2rem; text-align: center; color: #6c757d;">
+            <div style="padding: 3rem; text-align: center; color: #6c757d;">
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
                     <i class="fas fa-folder-open" style="font-size: 3rem; opacity: 0.3;"></i>
                     <div>
@@ -249,8 +246,8 @@
     </div>
 
     <!-- Modal Add -->
-    <div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <div id="addModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                 <div style="background: var(--orange); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-plus"></i>
@@ -301,7 +298,7 @@
                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; height: 80px; resize: vertical; font-size: 0.9rem;"></textarea>
                 </div>
                 
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-bottom: 2rem;">
                     <button type="button" onclick="closeModal('addModal')" 
                             style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem;">
                         <i class="fas fa-times" style="margin-right: 0.5rem;"></i>Cancel
@@ -316,8 +313,8 @@
     </div>
 
     <!-- Modal Edit -->
-    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
             <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                 <div style="background: var(--orange); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-edit"></i>
@@ -365,7 +362,7 @@
                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; height: 80px; resize: vertical; font-size: 0.9rem;"></textarea>
                 </div>
                 
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-bottom: 2rem;">
                     <button type="button" onclick="closeModal('editModal')" 
                             style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem;">
                         <i class="fas fa-times" style="margin-right: 0.5rem;"></i>Cancel
@@ -418,6 +415,19 @@
                 row.style.display = selectedType === '' || rowType === selectedType ? '' : 'none';
             });
         });
+        
+        // Responsive CSS
+        if (!document.getElementById('kategori-responsive-style')) {
+            const responsiveStyle = document.createElement('style');
+            responsiveStyle.id = 'kategori-responsive-style';
+            responsiveStyle.textContent = `
+                @media (max-width: 768px) {
+                    .desktop-table { display: none !important; }
+                    .mobile-cards { display: block !important; }
+                }
+            `;
+            document.head.appendChild(responsiveStyle);
+        }
 
         // Row hover effect
         document.querySelectorAll('.category-row').forEach(row => {
@@ -471,11 +481,11 @@
     </script>
     
     <!-- Custom Confirmation Modal -->
-    <div id="confirmModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-        <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 400px; text-align: center;">
+    <div id="confirmModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 400px; text-align: center;">
             <h3 id="confirmTitle" style="color: var(--blue-dark); margin-bottom: 1rem;">Confirm Action</h3>
             <p id="confirmMessage" style="color: #6c757d; margin-bottom: 2rem;">Are you sure you want to proceed?</p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
+            <div style="display: flex; gap: 1rem; justify-content: center; padding-bottom: 1rem;">
                 <button onclick="closeConfirmModal()" style="background: #6c757d; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">Cancel</button>
                 <button onclick="confirmAction()" style="background: #dc3545; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">Confirm</button>
             </div>

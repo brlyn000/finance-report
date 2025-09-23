@@ -8,85 +8,27 @@
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes(['title' => 'Chart of Accounts']); ?>
-<style>
-@media (max-width: 768px) {
-    .mobile-card {
-        display: block !important;
-        background: white;
-        border-radius: 12px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        border-left: 4px solid var(--orange);
-    }
-    .mobile-card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 0.75rem;
-    }
-    .mobile-card-title {
-        font-weight: 600;
-        color: var(--blue-dark);
-        font-size: 1rem;
-        margin-bottom: 0.25rem;
-    }
-    .mobile-card-code {
-        font-size: 0.85rem;
-        color: #6c757d;
-        font-weight: 500;
-    }
-    .mobile-card-body {
-        display: grid;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-    }
-    .mobile-card-field {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0.5rem 0;
-        border-bottom: 1px solid #f1f3f4;
-    }
-    .mobile-card-label {
-        font-size: 0.8rem;
-        color: #6c757d;
-        font-weight: 500;
-    }
-    .mobile-card-value {
-        font-size: 0.85rem;
-        font-weight: 500;
-    }
-    .mobile-actions {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: flex-end;
-    }
-    .desktop-table {
-        display: none !important;
-    }
-}
-@media (min-width: 769px) {
-    .mobile-card {
-        display: none !important;
-    }
-    .desktop-table {
-        display: block !important;
-    }
-}
-</style>
-<div style="padding: 1rem; background: #f8f9fa; min-height: 100vh;">
+<div style="padding: 2rem; background: #f8f9fa; min-height: 100vh;">
     <div style="max-width: 1200px; margin: 0 auto;">
-        <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 1.5rem; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.2);">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <div>
-                    <h1 style="color: var(--blue-dark); font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem;">Chart of Accounts</h1>
-                    <p style="color: #6c757d; margin: 0;">Manage your account structure</p>
-                </div>
-                <button onclick="showAddModal()" style="background: linear-gradient(135deg, var(--orange), #e6741a); color: white; border: none; padding: 1rem 2rem; border-radius: 12px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(255,130,28,0.3); transition: all 0.3s ease; display: flex; align-items: center; gap: 0.75rem;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(255,130,28,0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(255,130,28,0.3)'">
-                    <i class="fas fa-plus-circle"></i>Add Account
-                </button>
+        <!-- Breadcrumbs -->
+        <div style="margin-bottom: 1rem;">
+            <nav style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #6c757d;">
+                <a href="<?php echo e(route('dashboard')); ?>" style="color: var(--blue-dark); text-decoration: none; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+                <span>Chart of Accounts</span>
+            </nav>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="<?php echo e(route('dashboard')); ?>" style="background: white; color: var(--blue-dark); border: 1px solid #e9ecef; padding: 0.5rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h1 style="color: var(--blue-dark); font-size: 2rem; font-weight: bold; margin: 0;">Chart of Accounts</h1>
             </div>
+            <button onclick="showAddModal()" style="background: var(--orange); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 500;">Add Account</button>
         </div>
 
         <?php if(session('success')): ?>
@@ -103,19 +45,17 @@
         </div>
         <?php endif; ?>
 
-        <?php $__currentLoopData = ['asset' => 'ASSETS', 'liability' => 'LIABILITIES', 'equity' => 'EQUITY', 'revenue' => 'REVENUE', 'expense' => 'EXPENSES']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $type => $title): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+        <?php $__currentLoopData = ['asset' => 'ASET', 'liability' => 'LIABILITAS', 'equity' => 'EKUITAS', 'revenue' => 'PENDAPATAN', 'expense' => 'BEBAN']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $type => $title): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <?php if(isset($accounts[$type])): ?>
-        <div style="background: white; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); margin-bottom: 2rem; overflow: hidden; border: 1px solid rgba(0,0,0,0.05);">
-            <div style="background: linear-gradient(135deg, var(--blue-dark), #002a5c); color: white; padding: 1.5rem; font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
-                <i class="fas fa-<?php echo e($type === 'asset' ? 'coins' : ($type === 'liability' ? 'credit-card' : ($type === 'equity' ? 'balance-scale' : ($type === 'revenue' ? 'chart-line' : 'receipt')))); ?>"></i>
+        <div style="background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 2rem; overflow: hidden;">
+            <div style="background: var(--blue-dark); color: white; padding: 1rem; font-weight: bold; font-size: 1.1rem;">
                 <?php echo e($title); ?>
 
             </div>
-            
             <!-- Desktop Table -->
             <div class="desktop-table" style="overflow-x: auto;">
                 <table style="width: 100%; border-collapse: collapse;">
-                    <thead style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <thead style="background: #f8f9fa;">
                         <tr>
                             <th style="padding: 1rem; text-align: left; font-weight: 600;">Code</th>
                             <th style="padding: 1rem; text-align: left; font-weight: 600;">Account Name</th>
@@ -126,60 +66,68 @@
                     </thead>
                     <tbody>
                         <?php $__currentLoopData = $accounts[$type]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $account): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <tr style="border-bottom: 1px solid #f1f3f4; transition: all 0.3s ease;" onmouseover="this.style.backgroundColor='#f8f9fa'" onmouseout="this.style.backgroundColor='white'">
+                        <tr style="border-bottom: 1px solid #f1f3f4;">
                             <td style="padding: 1rem; font-weight: 600; color: var(--blue-dark);"><?php echo e($account->code); ?></td>
-                            <td style="padding: 1rem; font-weight: 500;"><?php echo e($account->name); ?></td>
+                            <td style="padding: 1rem;"><?php echo e($account->name); ?></td>
                             <td style="padding: 1rem;">
-                                <span style="background: linear-gradient(135deg, #e9ecef, #f8f9fa); padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">
+                                <span style="background: #e9ecef; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">
                                     <?php echo e(ucwords(str_replace('_', ' ', $account->subtype))); ?>
 
                                 </span>
                             </td>
                             <td style="padding: 1rem; text-align: center;">
-                                <span style="background: <?php echo e($account->is_active ? 'linear-gradient(135deg, #28a745, #20c997)' : 'linear-gradient(135deg, #dc3545, #e74c3c)'); ?>; color: white; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 500;">
+                                <span style="background: <?php echo e($account->is_active ? '#28a745' : '#dc3545'); ?>; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">
                                     <?php echo e($account->is_active ? 'Active' : 'Inactive'); ?>
 
                                 </span>
                             </td>
                             <td style="padding: 1rem; text-align: center;">
-                                <button onclick="editAccount(<?php echo e($account->id); ?>, '<?php echo e($account->code); ?>', '<?php echo e($account->name); ?>', '<?php echo e($account->type); ?>', '<?php echo e($account->subtype); ?>', '<?php echo e($account->description); ?>', <?php echo e($account->is_active ? 'true' : 'false'); ?>)" style="background: linear-gradient(135deg, var(--orange), #e6741a); color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 8px; margin-right: 0.5rem; cursor: pointer; font-weight: 500; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">Edit</button>
-                                <button onclick="deleteAccount(<?php echo e($account->id); ?>)" style="background: linear-gradient(135deg, #dc3545, #e74c3c); color: white; border: none; padding: 0.5rem 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">Delete</button>
+                                <button onclick="editAccount(<?php echo e($account->id); ?>, '<?php echo e($account->code); ?>', '<?php echo e($account->name); ?>', '<?php echo e($account->type); ?>', '<?php echo e($account->subtype); ?>', '<?php echo e($account->description); ?>', <?php echo e($account->is_active ? 'true' : 'false'); ?>)" style="background: var(--orange); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; margin-right: 0.25rem; cursor: pointer;">Edit</button>
+                                <button onclick="deleteAccount(<?php echo e($account->id); ?>)" style="background: #dc3545; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer;">Delete</button>
                             </td>
                         </tr>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </tbody>
                 </table>
             </div>
-            
-            <!-- Mobile Cards -->
-            <div class="mobile-card" style="display: none; padding: 0;">
-                <?php $__currentLoopData = $accounts[$type]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $account): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <div class="mobile-card">
-                    <div class="mobile-card-header">
-                        <div>
-                            <div class="mobile-card-title"><?php echo e($account->name); ?></div>
-                            <div class="mobile-card-code">Code: <?php echo e($account->code); ?></div>
-                        </div>
-                        <span style="background: <?php echo e($account->is_active ? 'linear-gradient(135deg, #28a745, #20c997)' : 'linear-gradient(135deg, #dc3545, #e74c3c)'); ?>; color: white; padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 500;">
-                            <?php echo e($account->is_active ? 'Active' : 'Inactive'); ?>
 
-                        </span>
-                    </div>
-                    <div class="mobile-card-body">
-                        <div class="mobile-card-field">
-                            <span class="mobile-card-label">Subtype:</span>
-                            <span class="mobile-card-value"><?php echo e(ucwords(str_replace('_', ' ', $account->subtype))); ?></span>
+            <!-- Mobile Cards -->
+            <div class="mobile-cards" style="display: none;">
+                <?php $__currentLoopData = $accounts[$type]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $account): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <div style="padding: 1.5rem; border-bottom: 1px solid #f1f3f4; background: white;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--blue-dark); font-weight: 600;"><?php echo e($account->name); ?></h4>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <span style="background: var(--blue-dark); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;"><?php echo e($account->code); ?></span>
+                                <span style="background: #e9ecef; color: #6c757d; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem;">
+                                    <?php echo e(ucwords(str_replace('_', ' ', $account->subtype))); ?>
+
+                                </span>
+                            </div>
                         </div>
-                        <?php if($account->description): ?>
-                        <div class="mobile-card-field">
-                            <span class="mobile-card-label">Description:</span>
-                            <span class="mobile-card-value"><?php echo e(Str::limit($account->description, 30)); ?></span>
+                        <div style="text-align: right;">
+                            <span style="background: <?php echo e($account->is_active ? '#28a745' : '#dc3545'); ?>; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">
+                                <?php echo e($account->is_active ? '✓ Active' : '✗ Inactive'); ?>
+
+                            </span>
                         </div>
-                        <?php endif; ?>
                     </div>
-                    <div class="mobile-actions">
-                        <button onclick="editAccount(<?php echo e($account->id); ?>, '<?php echo e($account->code); ?>', '<?php echo e($account->name); ?>', '<?php echo e($account->type); ?>', '<?php echo e($account->subtype); ?>', '<?php echo e($account->description); ?>', <?php echo e($account->is_active ? 'true' : 'false'); ?>)" style="background: linear-gradient(135deg, var(--orange), #e6741a); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.8rem;">Edit</button>
-                        <button onclick="deleteAccount(<?php echo e($account->id); ?>)" style="background: linear-gradient(135deg, #dc3545, #e74c3c); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.8rem;">Delete</button>
+                    <?php if($account->description): ?>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div style="font-weight: 500; color: var(--blue-dark); margin-bottom: 0.5rem; font-size: 0.9rem;">Description</div>
+                        <div style="color: #6c757d; font-size: 0.9rem;"><?php echo e($account->description); ?></div>
+                    </div>
+                    <?php endif; ?>
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                        <button onclick="editAccount(<?php echo e($account->id); ?>, '<?php echo e($account->code); ?>', '<?php echo e($account->name); ?>', '<?php echo e($account->type); ?>', '<?php echo e($account->subtype); ?>', '<?php echo e($account->description); ?>', <?php echo e($account->is_active ? 'true' : 'false'); ?>)" 
+                                style="background: var(--orange); color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button onclick="deleteAccount(<?php echo e($account->id); ?>)" 
+                                style="background: #dc3545; color: white; border: none; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
                     </div>
                 </div>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -191,8 +139,8 @@
 </div>
 
 <!-- Add/Edit Modal -->
-<div id="accountModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-    <div style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px;">
+<div id="accountModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+    <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; max-height: calc(100vh - 2rem); overflow-y: auto;">
         <h3 id="modalTitle" style="color: var(--blue-dark); margin-bottom: 1.5rem;">Add Account</h3>
         <form id="accountForm" method="POST">
             <?php echo csrf_field(); ?>
@@ -239,7 +187,7 @@
                 </label>
             </div>
             
-            <div style="display: flex; gap: 1rem;">
+            <div style="display: flex; gap: 1rem; padding-bottom: 2rem;">
                 <button type="submit" style="flex: 1; background: var(--orange); color: white; border: none; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 500;">Save</button>
                 <button type="button" onclick="closeModal()" style="flex: 1; background: #6c757d; color: white; border: none; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 500;">Cancel</button>
             </div>
@@ -327,6 +275,13 @@ function deleteAccount(id) {
     }
 }
 </script>
+
+<style>
+@media (max-width: 768px) {
+    .desktop-table { display: none !important; }
+    .mobile-cards { display: block !important; }
+}
+</style>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal5863877a5171c196453bfa0bd807e410)): ?>
