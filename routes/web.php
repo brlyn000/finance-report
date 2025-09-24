@@ -131,6 +131,10 @@ Route::middleware('auth')->group(function () {
     // Ledger routes
     Route::get('/laporan/ledger', [LaporanController::class, 'ledger'])->name('laporan.ledger');
     Route::get('/laporan/ledger/pdf', [LaporanController::class, 'ledgerPdf'])->name('laporan.ledger.pdf');
+    
+    // Trial Balance routes
+    Route::get('/laporan/trial-balance', [LaporanController::class, 'trialBalance'])->name('laporan.trial-balance');
+    Route::get('/laporan/trial-balance/pdf', [LaporanController::class, 'trialBalancePdf'])->name('laporan.trial-balance.pdf');
 });
 
 require __DIR__.'/auth.php';

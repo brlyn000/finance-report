@@ -66,8 +66,8 @@ class TransactionController extends Controller
             'description' => $request->description,
             'amount' => $request->amount,
             'transaction_date' => $transactionDate,
-            'debit' => $request->type === 'expense' ? $request->amount : 0,
-            'credit' => $request->type === 'income' ? $request->amount : 0
+            'debit' => $request->type === 'income' ? $request->amount : 0,
+            'credit' => $request->type === 'expense' ? $request->amount : 0
         ]);
 
         return redirect()->route('laporan.transactions')->with('success', 'Transaksi berhasil ditambahkan');
@@ -97,8 +97,8 @@ class TransactionController extends Controller
             'description' => $request->description,
             'amount' => $request->amount,
             'transaction_date' => $transactionDate,
-            'debit' => $transaction->type === 'expense' ? $request->amount : 0,
-            'credit' => $transaction->type === 'income' ? $request->amount : 0
+            'debit' => $transaction->type === 'income' ? $request->amount : 0,
+            'credit' => $transaction->type === 'expense' ? $request->amount : 0
         ]);
         
         return redirect()->route('laporan.transactions')->with('success', 'Transaksi berhasil diperbarui');
@@ -189,8 +189,8 @@ class TransactionController extends Controller
             'description' => $request->description,
             'amount' => $request->amount,
             'transaction_date' => $request->transaction_date,
-            'debit' => $request->type === 'expense' ? $request->amount : 0,
-            'credit' => $request->type === 'income' ? $request->amount : 0
+            'debit' => $request->type === 'income' ? $request->amount : 0,
+            'credit' => $request->type === 'expense' ? $request->amount : 0
         ]);
 
         if ($request->wantsJson()) {

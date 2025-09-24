@@ -217,7 +217,10 @@ class LaporanController extends Controller
             ->orderBy('id')
             ->get();
         
-        $pdf = Pdf::loadView('laporan.journal-pdf', compact('transactions', 'month', 'year'));
+        $totalDebit = $transactions->sum('debit');
+        $totalCredit = $transactions->sum('credit');
+        
+        $pdf = Pdf::loadView('laporan.journal-pdf', compact('transactions', 'month', 'year', 'totalDebit', 'totalCredit'));
         
         $monthName = date('F', mktime(0, 0, 0, $month, 1));
         return $pdf->download("general-journal-{$monthName}-{$year}.pdf");
@@ -400,5 +403,126 @@ class LaporanController extends Controller
             'transactions', 'totalIncome', 'totalExpense', 
             'categories', 'accounts', 'month', 'year', 'type', 'search'
         ));
+    }
+    
+    public function trialBalance(Request $request)
+    {
+        $userId = auth()->id();
+        $month = $request->get('month', now()->month);
+        $year = $request->get('year', now()->year);
+        
+        $accounts = Account::with(['transactions' => function($query) use ($userId, $month, $year) {
+            $query->where('user_id', $userId)
+                  ->whereYear('transaction_date', $year)
+                  ->whereMonth('transaction_date', $month);
+        }])->orderBy('code')->get();
+        
+        $trialBalanceData = [];
+        $totalDebit = 0;
+        $totalCredit = 0;
+        
+        foreach ($accounts as $account) {
+            $debitSum = $account->transactions->sum('debit');
+            $creditSum = $account->transactions->sum('credit');
+            
+            if ($debitSum > 0 || $creditSum > 0) {
+                $netBalance = $debitSum - $creditSum;
+                
+                if (in_array($account->type, ['asset', 'expense'])) {
+                    if ($netBalance > 0) {
+                        $debitAmount = $netBalance;
+                        $creditAmount = 0;
+                    } else {
+                        $debitAmount = 0;
+                        $creditAmount = abs($netBalance);
+                    }
+                } else {
+                    if ($netBalance < 0) {
+                        $debitAmount = 0;
+                        $creditAmount = abs($netBalance);
+                    } else {
+                        $debitAmount = $netBalance;
+                        $creditAmount = 0;
+                    }
+                }
+                
+                if ($debitAmount > 0 || $creditAmount > 0) {
+                    $trialBalanceData[] = [
+                        'account' => $account,
+                        'debit' => $debitAmount,
+                        'credit' => $creditAmount
+                    ];
+                    
+                    $totalDebit += $debitAmount;
+                    $totalCredit += $creditAmount;
+                }
+            }
+        }
+        
+        return view('laporan.trial-balance', compact(
+            'trialBalanceData', 'totalDebit', 'totalCredit', 'month', 'year'
+        ));
+    }
+    
+    public function trialBalancePdf(Request $request)
+    {
+        $userId = auth()->id();
+        $month = $request->get('month', now()->month);
+        $year = $request->get('year', now()->year);
+        
+        $accounts = Account::with(['transactions' => function($query) use ($userId, $month, $year) {
+            $query->where('user_id', $userId)
+                  ->whereYear('transaction_date', $year)
+                  ->whereMonth('transaction_date', $month);
+        }])->orderBy('code')->get();
+        
+        $trialBalanceData = [];
+        $totalDebit = 0;
+        $totalCredit = 0;
+        
+        foreach ($accounts as $account) {
+            $debitSum = $account->transactions->sum('debit');
+            $creditSum = $account->transactions->sum('credit');
+            
+            if ($debitSum > 0 || $creditSum > 0) {
+                $netBalance = $debitSum - $creditSum;
+                
+                if (in_array($account->type, ['asset', 'expense'])) {
+                    if ($netBalance > 0) {
+                        $debitAmount = $netBalance;
+                        $creditAmount = 0;
+                    } else {
+                        $debitAmount = 0;
+                        $creditAmount = abs($netBalance);
+                    }
+                } else {
+                    if ($netBalance < 0) {
+                        $debitAmount = 0;
+                        $creditAmount = abs($netBalance);
+                    } else {
+                        $debitAmount = $netBalance;
+                        $creditAmount = 0;
+                    }
+                }
+                
+                if ($debitAmount > 0 || $creditAmount > 0) {
+                    $trialBalanceData[] = [
+                        'account' => $account,
+                        'debit' => $debitAmount,
+                        'credit' => $creditAmount
+                    ];
+                    
+                    $totalDebit += $debitAmount;
+                    $totalCredit += $creditAmount;
+                }
+            }
+        }
+        
+        $pdf = Pdf::loadView('laporan.trial-balance-pdf', compact(
+            'trialBalanceData', 'totalDebit', 'totalCredit', 'month', 'year'
+        ));
+        
+        $monthName = date('F', mktime(0, 0, 0, $month, 1));
+        return $pdf->download("trial-balance-{$monthName}-{$year}.pdf");
     }
 }

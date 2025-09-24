@@ -110,15 +110,15 @@
     <div class="summary">
         <div class="summary-item">
             <h3>Total Pemasukan</h3>
-            <p class="amount income">Rp {{ number_format($totalIncome, 0, ',', '.') }}</p>
+            <p class="amount income">${{ number_format($totalIncome, 0, ',', '.') }}</p>
         </div>
         <div class="summary-item">
             <h3>Total Pengeluaran</h3>
-            <p class="amount expense">Rp {{ number_format($totalExpense, 0, ',', '.') }}</p>
+            <p class="amount expense">${{ number_format($totalExpense, 0, ',', '.') }}</p>
         </div>
         <div class="summary-item">
             <h3>Saldo Bersih</h3>
-            <p class="amount balance">Rp {{ number_format($balance, 0, ',', '.') }}</p>
+            <p class="amount balance">${{ number_format($balance, 0, ',', '.') }}</p>
         </div>
     </div>
 
@@ -129,9 +129,9 @@
             $percentage = $totalExpense > 0 ? ($categoryData->total / $totalExpense) * 100 : 0;
         @endphp
         <div class="category-item">
-            <span>{{ $categoryData->category->name }}</span>
+            <span>{{ $categoryData->category ? $categoryData->category->name : 'No Category' }}</span>
             <span>
-                <strong>Rp {{ number_format($categoryData->total, 0, ',', '.') }}</strong>
+                <strong>${{ number_format($categoryData->total, 0, ',', '.') }}</strong>
                 ({{ number_format($percentage, 1) }}%)
             </span>
         </div>
@@ -157,14 +157,14 @@
                 <tr>
                     <td>{{ $transaction->transaction_date->format('d M Y') }}</td>
                     <td>{{ $transaction->description }}</td>
-                    <td>{{ $transaction->category->name }}</td>
+                    <td>{{ $transaction->category ? $transaction->category->name : 'No Category' }}</td>
                     <td class="text-center">
                         <span style="color: {{ $transaction->type === 'income' ? '#28a745' : '#dc3545' }}">
                             {{ $transaction->type === 'income' ? 'Pemasukan' : 'Pengeluaran' }}
                         </span>
                     </td>
                     <td class="text-right" style="color: {{ $transaction->type === 'income' ? '#28a745' : '#dc3545' }}">
-                        {{ $transaction->type === 'income' ? '+' : '-' }}Rp {{ number_format($transaction->amount, 0, ',', '.') }}
+                        {{ $transaction->type === 'income' ? '+' : '-' }}${{ number_format($transaction->amount, 0, ',', '.') }}
                     </td>
                 </tr>
                 @empty

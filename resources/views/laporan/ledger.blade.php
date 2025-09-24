@@ -130,7 +130,13 @@
                         <td style="padding: 0.75rem; text-align: right; color: #28a745; font-size: 0.9rem;">${{ number_format($totalDebit, 0, '.', ',') }}</td>
                         <td style="padding: 0.75rem; text-align: right; color: #dc3545; font-size: 0.9rem;">${{ number_format($totalCredit, 0, '.', ',') }}</td>
                         <td style="padding: 0.75rem; text-align: right; font-weight: 600; font-size: 0.9rem;">
-                            {{ number_format(abs($saldo), 0, '.', ',') }}
+                            @if($saldo > 0)
+                                {{ number_format($saldo, 0, '.', ',') }} (debit)
+                            @elseif($saldo < 0)
+                                {{ number_format(abs($saldo), 0, '.', ',') }} (credit)
+                            @else
+                                0
+                            @endif
                         </td>
                     </tr>
                 </tbody>
@@ -282,7 +288,13 @@
                         <td style="padding: 0.75rem; text-align: right; color: #28a745; font-size: 0.9rem;">${{ number_format($totalDebit, 0, '.', ',') }}</td>
                         <td style="padding: 0.75rem; text-align: right; color: #dc3545; font-size: 0.9rem;">${{ number_format($totalCredit, 0, '.', ',') }}</td>
                         <td style="padding: 0.75rem; text-align: right; font-weight: 600; font-size: 0.9rem;">
-                            {{ number_format(abs($saldo), 0, '.', ',') }}
+                            @if($saldo > 0)
+                                {{ number_format($saldo, 0, '.', ',') }} (debit)
+                            @elseif($saldo < 0)
+                                {{ number_format(abs($saldo), 0, '.', ',') }} (credit)
+                            @else
+                                0
+                            @endif
                         </td>
                     </tr>
                     @endif

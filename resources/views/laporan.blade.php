@@ -30,6 +30,9 @@
                 <a href="{{ route('laporan.transactions') }}" style="background: var(--orange); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
                     <i class="fas fa-list" style="margin-right: 0.5rem;"></i>Transactions
                 </a>
+                <a href="{{ route('laporan.trial-balance') }}" style="background: #6f42c1; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
+                    <i class="fas fa-balance-scale" style="margin-right: 0.5rem;"></i>Trial Balance
+                </a>
                 <a href="{{ route('laporan.export-pdf', ['year' => $selectedYear]) }}" style="background: #dc3545; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;">
                     <i class="fas fa-file-pdf" style="margin-right: 0.5rem;"></i>Export PDF
                 </a>
